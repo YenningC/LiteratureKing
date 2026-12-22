@@ -4,13 +4,17 @@
 
 **在本机读论文、查原文，记住每篇文献当初为什么被引用。**
 
-[新版安装与迁移](docs/upgrade.md)　 ·　 [旧版图文手册](docs/guide-zh-CN.pdf)　 ·　 [English](README.en.md)　 ·　 [隐私说明](PRIVACY.md)
+[Mac 安装与迁移](docs/macos.md)　 ·　 [Windows 安装与迁移](docs/upgrade.md)　 ·　 [旧版图文手册](docs/guide-zh-CN.pdf)　 ·　 [English](README.en.md)　 ·　 [隐私说明](PRIVACY.md)
 
-**v2.5.0 · 隐私与升级分支**　 ·　 Windows x64　 ·　 中文界面　 ·　 本地 SQLite　 ·　 可选 Codex MCP　 ·　 [AGPL-3.0](LICENSE)
+**v2.5.0**　 ·　 macOS / Windows x64　 ·　 中文界面　 ·　 本地 SQLite　 ·　 可选 Codex MCP　 ·　 [AGPL-3.0](LICENSE)
 
 </div>
 
-## 先试一篇论文
+## 在 Mac 上开始
+
+解压 Mac 安装包，把 LiteratureKing.app 拖进“应用程序”。首次启动为空库，可拖入 Example/article.pdf 试读。按 ⌘K 搜索，阅读时按 ⌘F 查找。文献保存在用户的 Application Support 目录，替换应用时保留。已有 Windows 库请在首次启动前阅读[迁移与回退说明](docs/macos.md)。
+
+## 在 Windows 上开始
 
 1. 使用[本分支构建](docs/build.md)的 Windows 安装包。上游 2.4.2 安装包未含本次修复。已有旧库请先看[升级与回退](docs/upgrade.md)。
 2. 完整解压，双击 Install.cmd。选 **1** 新建文献库，选 **2** 保留旧目录并升级。按提示设置新的本地 NTFS 目录。
@@ -71,7 +75,7 @@ Word 仅保留支持的文字格式和基础表格，复杂排版与图片请保
 
 ## 记录为什么引用
 
-运行新版 Codex.cmd 选择一个授权项目，按提示配置受信任的 Codex 工作区。默认只读题录。指定页正文、已有文献的引用计数分别授权。已移除全局钩子及自动写入提问的工作流。原有记录仍在本地。请先停用旧版全局接入。[配置和撤销授权](docs/codex.md)
+Windows 运行新版 Codex.cmd，Mac 使用[本地配置命令](docs/macos.md)。选择一个授权项目，按提示配置受信任的 Codex 工作区。默认只读题录。指定页正文、已有文献的引用计数分别授权。已移除全局钩子及自动写入提问的工作流。原有记录仍在本地。请先停用旧版全局接入。[配置和撤销授权](docs/codex.md)
 
 ## 统计与备份
 
@@ -91,7 +95,7 @@ Word 仅保留支持的文字格式和基础表格，复杂排版与图片请保
 
 [构建与项目结构](docs/build.md) · [版本记录](CHANGELOG.md) · [隐私边界](PRIVACY.md) · [第三方组件和示例署名](NOTICE.txt)
 
-本仓库提供 Windows 分享版的源码、安装入口、测试与公开示例。模型和运行环境随 Release 分发。请在独立副本中开发，避免将实际文献库放进 Git 工作区。反馈问题时请使用示例库复现，并删去私人路径、原始提问与密钥。
+本仓库提供 Mac 和 Windows 版本的源码、安装入口、测试与公开示例。模型和运行环境随 Release 分发。请在独立副本中开发，避免将实际文献库放进 Git 工作区。反馈问题时请使用示例库复现，并删去私人路径、原始提问与密钥。
 
 ## 许可与致谢
 

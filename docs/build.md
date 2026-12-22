@@ -1,5 +1,7 @@
 # 运行测试与构建 Windows 版
 
+macOS 使用[独立构建脚本](macos.md)，无需下载 Windows 发布包。
+
 [主页](../README.md) · [接入说明](codex.md) · [隐私边界](../PRIVACY.md)
 
 ## 安全的开发目录

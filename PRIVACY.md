@@ -4,6 +4,8 @@
 
 ## 数据保存在哪里
 
+Mac 版默认保存在用户的 `~/Library/Application Support/LiteratureKing` 下，窗口使用非持久 WebKit 数据存储。OCR 在本机调用 Apple Vision。文献与临时访问地址不会写进应用包。系统 Quick Look 以及打开文件的外部应用有各自的缓存和隐私设置。Windows 版在安装目录中保存文献。
+
 | 位置 | 可能包含的内容 |
 | --- | --- |
 | `Database/` | 题录、索引、笔记、标记、项目、足迹、对话标签、期刊表、本机设置和回答去重密钥 |

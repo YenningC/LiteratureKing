@@ -2,7 +2,7 @@ from pathlib import Path
 from contextlib import closing
 import hashlib,hmac,json,re,sqlite3,html,datetime,os
 from urllib.parse import unquote
-ROOT=Path(__file__).resolve().parent.parent
+from library import ROOT
 DB=ROOT/'Database/library.sqlite3'
 HOME=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
 KEY=ROOT/'Database/answer.key'

@@ -446,6 +446,8 @@ THE SOFTWARE.
 
 
 <script>
+const macOS='__LK_PLATFORM__'==='darwin'
+if(macOS)document.getElementById('q').placeholder='搜索本地文献、作者、笔记或正文  ⌘ K'
 
 
 
@@ -560,7 +562,7 @@ q.onkeydown=e=>{if(e.key==='Enter')searchNow()}
 
 
 
-document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='k'){e.preventDefault();q.focus()}})
+document.addEventListener('keydown',e=>{if((e.ctrlKey||(macOS&&e.metaKey))&&e.key==='k'){e.preventDefault();q.focus()}})
 
 
 
@@ -1132,7 +1134,7 @@ $('#bib').onchange=async e=>{let f=e.target.files[0],project=choose();if(f&&proj
 
 
 
-function download(t,n){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function download(t,n){if(macOS&&window.webkit?.messageHandlers?.saveText){window.webkit.messageHandlers.saveText.postMessage({name:n,text:t});return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 
 
 
@@ -1189,7 +1191,7 @@ function cleanNote(raw){
  return dest.innerHTML
 }
 function noteBox(){
- return '<div class=row><h3 class=grow>阅读笔记</h3><small id=saved>自动保存</small></div><div class="noteMeasure readingMeasure"></div><div class=noteBreakdown id=noteBreakdown></div><div class=richTools><select title="字体" id=fontName>'+options(['字体','宋体','微软雅黑','黑体','楷体','仿宋','Arial','Times New Roman','Calibri'])+'</select><select title="字号（磅）" id=fontPt>'+options(['字号','9','10','10.5','11','12','14','15','16','18','20','22','24','26','28','32','36','42','48'])+'</select><button data-cmd=bold title="加粗"><b>B</b></button><button data-cmd=italic title="斜体"><em>I</em></button><button data-cmd=underline title="下划线"><u>U</u></button><input type=color id=fontColor title="文字颜色" value="#174c99"><button data-cmd=removeFormat>清格式</button><button id=expandNote>放大</button></div><div id=note class=note contenteditable=true role=textbox aria-label="阅读笔记" aria-multiline=true></div><div class=btns><button id=importWord>追加 Word</button><input type=file hidden id=wordFile accept=".docx"><button id=exportNote>导出富文本</button><button id=exportPlain>导出 Markdown</button>'+btn('粘贴 WPS 单页',"slide('paste')")+btn('粘贴 PowerPoint 单页',"slide('powerpoint')")+'</div><small>直接粘贴 Word 内容，或追加 DOCX 文档。双击下方幻灯片可编辑。</small><div id=slides></div>'
+ return '<div class=row><h3 class=grow>阅读笔记</h3><small id=saved>自动保存</small></div><div class="noteMeasure readingMeasure"></div><div class=noteBreakdown id=noteBreakdown></div><div class=richTools><select title="字体" id=fontName>'+options(['字体','宋体','微软雅黑','黑体','楷体','仿宋','Arial','Times New Roman','Calibri'])+'</select><select title="字号（磅）" id=fontPt>'+options(['字号','9','10','10.5','11','12','14','15','16','18','20','22','24','26','28','32','36','42','48'])+'</select><button data-cmd=bold title="加粗"><b>B</b></button><button data-cmd=italic title="斜体"><em>I</em></button><button data-cmd=underline title="下划线"><u>U</u></button><input type=color id=fontColor title="文字颜色" value="#174c99"><button data-cmd=removeFormat>清格式</button><button id=expandNote>放大</button></div><div id=note class=note contenteditable=true role=textbox aria-label="阅读笔记" aria-multiline=true></div><div class=btns><button id=importWord>追加 Word</button><input type=file hidden id=wordFile accept=".docx"><button id=exportNote>导出富文本</button><button id=exportPlain>导出 Markdown</button>'+(macOS?btn('导入单页 PPTX','importMacSlide()'):btn('粘贴 WPS 单页',"slide('paste')")+btn('粘贴 PowerPoint 单页',"slide('powerpoint')"))+'</div><small>直接粘贴 Word 内容，或追加 DOCX 文档。双击下方幻灯片可编辑。</small><div id=slides></div>'
 }
 function bindNote(){
  side.classList.remove('largeNote')
@@ -1283,7 +1285,7 @@ async function showSlides(){
 
  for(let sid of current.slides){let data=await api('preview',{id,sid});if(!node.isConnected)return
   if(data)for(let img of side.querySelectorAll('#note img[data-sid="'+sid+'"]'))img.src='data:image/png;base64,'+data
-  node.innerHTML+=(data?'<img data-key="'+sid+'" class=sl ondblclick="slide(\'edit\',\''+sid+'\')" src="data:image/png;base64,'+data+'">':'<p>单页已保存，预览待刷新</p>')+'<div class=btns>'+btn('插入笔记光标处',"document.querySelector('#note').insertSlide('"+sid+"')")+['edit','refresh','copy'].map((a,j)=>btn(['编辑','刷新','复制'][j],"slide('"+a+"','"+sid+"')")).join('')+'</div>'}
+  node.innerHTML+=(data?'<img data-key="'+sid+'" class=sl ondblclick="slide(\'edit\',\''+sid+'\')" src="data:image/png;base64,'+data+'">':'<p>单页已保存，预览待刷新</p>')+'<div class=btns>'+btn('插入笔记光标处',"document.querySelector('#note').insertSlide('"+sid+"')")+['edit','refresh',macOS?'reveal':'copy'].map((a,j)=>btn(['编辑','刷新',macOS?'在 Finder 中显示':'复制'][j],"slide('"+a+"','"+sid+"')")).join('')+'</div>'}
 
 
 
@@ -1291,6 +1293,19 @@ async function showSlides(){
 
 
 
+function importMacSlide(){
+ const id=current.id, input=document.createElement('input')
+ input.type='file';input.accept='.pptx'
+ input.onchange=async()=>{
+  if(!input.files.length)return
+  await api('macSlide',{id},input.files[0])
+  if(current?.id!==id)return
+  current.slides=(await api('get',{id})).slides
+  await showSlides()
+  say('已添加单页 PPTX')
+ }
+ input.click()
+}
 async function slide(action,sid){let id=current.id,before=new Set(current.slides),ok=true;try{let msg=await api('slide',{id,action,sid});if(msg)return say(msg)}catch(e){ok=false;say('请检查演示软件和复制的单页。'+e.message)};if(id!==current?.id)return;current.slides=(await api('get',{id})).slides;$('#note')?.refreshStats?.();await showSlides();let added=current?.id===id&&current.slides.find(s=>!before.has(s));if(added&&['paste','powerpoint'].includes(action))$('#note')?.insertSlide(added);if(ok){say('幻灯片操作完成');if(!reading)sidebar()}}
 
 
@@ -2027,11 +2042,11 @@ document.addEventListener('keydown',e=>{
 
 
 
- if(e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();findInside();return}
+ if((e.ctrlKey||(macOS&&e.metaKey))&&e.key.toLowerCase()==='f'){e.preventDefault();findInside();return}
 
 
 
- if(e.target.closest?.('input,textarea,select')||e.ctrlKey||e.altKey)return
+ if(e.target.closest?.('input,textarea,select')||(e.ctrlKey||(macOS&&e.metaKey))||e.altKey)return
 
 
 
@@ -2182,7 +2197,7 @@ async function start(){
 
 
 
- side.innerHTML='<div class=row><h2 class=grow>科研项目</h2>'+btn('新建','newProject()')+'</div><div class=projectlist>'+keys.map((k,i)=>'<button data-project="'+i+'">'+esc(k)+'<b>'+stats.projects[k]+'</b></button>').join('')+'</div><hr><h3>快速操作</h3><p>按 Ctrl + K 搜索。拖动中间的竖线调整详情栏或阅读笔记的宽度。</p><small>本地存储 · 安装目录<br>分栏组件 Split Grid 1.0.11</small>'
+ side.innerHTML='<div class=row><h2 class=grow>科研项目</h2>'+btn('新建','newProject()')+'</div><div class=projectlist>'+keys.map((k,i)=>'<button data-project="'+i+'">'+esc(k)+'<b>'+stats.projects[k]+'</b></button>').join('')+'</div><hr><h3>快速操作</h3><p>按 '+(macOS?'⌘ K':'Ctrl + K')+' 搜索。拖动中间的竖线调整详情栏或阅读笔记的宽度。</p><small>本地存储 · '+(macOS?'Application Support/LiteratureKing':'安装目录')+'<br>分栏组件 Split Grid 1.0.11</small>'
 
 
 
@@ -2903,18 +2918,18 @@ function chatNodes(pr){
  }).join('')
 }
 function chineseTitle(d){
- return '<div class="zhTitle"><div>' +esc(d.zh_title|| (d.zh_source==='原题中文'?'':d.zh_source||'中文译名生成中'))+'</div><small>'+(d.zh_title?'中文题名 · '+esc(d.zh_source):'')+'</small> '+btn('校订译名','editZh()')+'</div>'
+ return '<div class="zhTitle"><div>' +esc(d.zh_title|| (d.zh_source==='原题中文'?'':(macOS?'可手动录入中文题名':d.zh_source||'中文译名生成中')))+'</div><small>'+(d.zh_title?'中文题名 · '+esc(d.zh_source):'')+'</small> '+btn('校订译名','editZh()')+'</div>'
 }
 async function editZh(){
  const d=current
- const value=prompt('中文题名，清空可重新机译',d.zh_title)
+ const value=prompt(macOS?'中文题名':'中文题名，清空可重新机译',d.zh_title)
  if(value===null)return
  await api('zh240',{id:d.id,title:d.title,before:d.zh_title,value})
  await listing(d.id)
 }
 async function review240(){
  const groups=await api('duplicates240')
- modal('<h3>重复题录审核 · '+groups.length+' 组</h3><small>仅可将具有相同唯一标识、缺少 DOI 和原文的副本合入首条。系统自动备份。</small>'+groups.map(g=>'<h4>'+esc(g[0].title)+'</h4>'+g.map((r,j)=>'<p>#'+r.id+'　'+esc([r.year,r.journal,r.pmc,r.doi,r.file?'已有 PDF':''].filter(Boolean).join(' · '))+' '+(j?btn('合入 #'+g[0].id,'mergePair('+g[0].id+','+r.id+')'):'保留')+'</p>').join('')).join('')+btn('重试失败译名','retryZh()'))
+ modal('<h3>重复题录审核 · '+groups.length+' 组</h3><small>仅可将具有相同唯一标识、缺少 DOI 和原文的副本合入首条。系统自动备份。</small>'+groups.map(g=>'<h4>'+esc(g[0].title)+'</h4>'+g.map((r,j)=>'<p>#'+r.id+'　'+esc([r.year,r.journal,r.pmc,r.doi,r.file?'已有 PDF':''].filter(Boolean).join(' · '))+' '+(j?btn('合入 #'+g[0].id,'mergePair('+g[0].id+','+r.id+')'):'保留')+'</p>').join('')).join('')+(macOS?'':btn('重试失败译名','retryZh()')))
 }
 async function retryZh(){say('重新排队 '+await api('retry240')+' 条')}
 async function mergePair(main,other){

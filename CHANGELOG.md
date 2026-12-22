@@ -1,5 +1,10 @@
 # 版本记录
 
+## macOS 适配
+
+- 新增 AppKit 和 WebKit 窗口、Apple Vision OCR、Finder 集成、单页 PPTX 导入以及 ⌘K 和 ⌘F。
+- 文献库与应用包分离，支持从旧库校验迁移。详见 [Mac 使用说明](docs/macos.md)。
+
 ## 2.5.0 · 隐私与升级分支
 
 - 移除全局钩子，采用单项目 MCP 授权，默认仅读取题录。

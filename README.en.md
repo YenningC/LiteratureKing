@@ -2,7 +2,7 @@
 
 <img src="docs/brand.svg" width="100%" alt="LiteratureKing">
 
-**A local Windows library that remembers why you cited a paper.**
+**A local macOS and Windows library that remembers why you cited a paper.**
 
 [2.5.0 upgrade guide](docs/upgrade.md) · [中文](README.md) · [Illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [AGPL-3.0](LICENSE)
 
@@ -10,7 +10,11 @@
 
 ![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/hits.png)
 
-## Try it with one paper
+## macOS
+
+See the [Mac guide](docs/macos.md) for building or importing an existing library before first launch. Move LiteratureKing.app to Applications. Papers stay in your user Library under Application Support/LiteratureKing. Use ⌘K to search and ⌘F to find text in the reader. This build uses Apple Vision for OCR and opens single-slide PPTX files in your default application. Enter translated titles manually.
+
+## Windows
 
 1. Build this branch, extract the Windows package and run Install.cmd. Select 1 for a new library or 2 to back up and migrate an old installation to a new directory. Keep the old installation for rollback.
 2. Accept the default location or choose a new writable folder on a local NTFS drive. The program stores its library under the installation folder.

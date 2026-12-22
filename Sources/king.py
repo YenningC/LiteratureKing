@@ -3,7 +3,16 @@ import secrets,sys,subprocess,webbrowser,base64,traceback
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 KEY=secrets.token_urlsafe(24)
+def open_local(path,reveal=False):
+ if sys.platform=='darwin':
+  import mac_files
+  mac_files.open_file(path,reveal)
+ elif reveal:subprocess.Popen(['explorer.exe','/select,',str(path)])
+ else:os.startfile(path)
 def slide(i,a,s):
+ if sys.platform=='darwin':
+  import mac_files
+  return mac_files.slide(i,a,s)
  import pythoncom,win32com.client
  if a in ('paste','powerpoint'):s=uuid.uuid4().hex
  elif s not in detail(i)['slides']:raise ValueError('幻灯片不存在')
@@ -131,8 +140,7 @@ def api(a,x):
   f=next(v for v in upgrade.files(i,True) if v['id']==x['aid'])
   if not f['verified']:raise ValueError('文件缺失或哈希不符')
   p=upgrade.pathof(f['path'])
-  if p.suffix.lower()=='.pdf':os.startfile(p)
-  else:subprocess.Popen(['explorer.exe','/select,',str(p)])
+  open_local(p,p.suffix.lower()!='.pdf')
   return
  if a in ('get','richSave'):
   import richnotes
@@ -164,7 +172,7 @@ def api(a,x):
   return put(x['meta'],x['project'])
  if a=='open':
   f=detail(i)['file']
-  if f and re.fullmatch('Library/[0-9a-f]{64}.pdf',f):os.startfile(ROOT/f)
+  if f and re.fullmatch('Library/[0-9a-f]{64}.pdf',f):open_local(ROOT/f)
   return
  if a=='slide':return slide(i,x['action'],x.get('sid'))
  if a=='backup':
@@ -240,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
    f=APP/sub
    if f.is_file():return self.send(f.read_bytes(),'text/javascript' if sub.endswith('.mjs') else 'application/octet-stream')
   if self.path!='/'+KEY+'/':return self.send_error(404)
-  self.send((APP/'ui.html').read_bytes().replace(b'__ACCENT_HEX__',theme_color().encode('ascii'),1),'text/html; charset=utf-8')
+  self.send((APP/'ui.html').read_bytes().replace(b'__LK_PLATFORM__',sys.platform.encode('ascii'),1).replace(b'__ACCENT_HEX__',theme_color().encode('ascii'),1),'text/html; charset=utf-8')
  def do_POST(self):
   if not self.path.startswith('/'+KEY+'/') or self.headers.get('Origin')!=origin or self.headers.get('X-King')!='1':return self.send_error(403)
   try:
@@ -253,6 +261,10 @@ class Handler(BaseHTTPRequestHandler):
    elif a=='wordRead':
     import richnotes
     v=richnotes.parse(raw)
+   elif a=='macSlide' and sys.platform=='darwin':
+    import mac_files
+    from urllib.parse import unquote
+    v=mac_files.import_slide(int(json.loads(unquote(self.headers['X-Info']))['id']),raw)
    elif a=='wordPlan':
     import batchword
     v=batchword.plan(raw)
@@ -284,6 +296,8 @@ def launch(url):
 if __name__=='__main__' and Path(sys.executable).stem.lower()=='kingtools':
  import bundle
  bundle.run()
+elif __name__=='__main__' and sys.platform=='darwin':
+ raise SystemExit('请使用 LiteratureKing.app 或 Sources/mac_server.py')
 elif __name__=='__main__':
  try:
   import pythoncom,win32com.client

@@ -1,15 +1,17 @@
 from pathlib import Path
 import os,sys,shutil,subprocess,json,secrets
 root=Path(sys.executable).parent
+def create_catalog(c):
+  c.executescript("""create table if not exists editions(published text primary key,edition integer,year integer,source text,sha text);
+  create table if not exists journals(jid integer primary key,title text,serial text,impact text,subjects text);
+  create table if not exists lookup(published text,token text,jid integer);
+  create index if not exists idx_lookup on lookup(published,token);""")
 def seed():
  import library as L
  L.init()
  import sqlite3
  with sqlite3.connect(root/'Database/journal-editions.sqlite3') as c:
-  c.executescript("""create table editions(published text primary key,edition integer,year integer,source text,sha text);
-  create table journals(jid integer primary key,title text,serial text,impact text,subjects text);
-  create table lookup(published text,token text,jid integer);
-  create index idx_lookup on lookup(published,token);""")
+  create_catalog(c)
  with L.db() as c:
   if c.execute('select count(*) from papers').fetchone()[0]:raise RuntimeError('已有资料，停止导入')
  with (root/'Database/answer.key').open('xb') as f:f.write(secrets.token_bytes(32))
@@ -95,7 +97,7 @@ def configure():
  tmp.replace(access)
  print('仅在受信任的本地工作区 .codex/config.toml 添加以下内容，不要提交此配置。重新授权后旧配置失效。')
  print('[mcp_servers.literature_king]')
- print('command = '+json.dumps(str(root/'KingTools.exe'),ensure_ascii=False))
+ print('command = '+json.dumps(sys.executable if sys.platform=='darwin' else str(root/'KingTools.exe'),ensure_ascii=False))
  print('args = ["--mcp", "'+data['binding']+'"]')
  print('default_tools_approval_mode = "prompt"')
 def run():

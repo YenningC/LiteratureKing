@@ -5,8 +5,12 @@ def action(x):
  if op=='audit':
   f=L.ROOT/'引用核对.html'
   if x.get('refresh'):
-   exe=L.ROOT/'KingTools.exe'
-   subprocess.run([str(exe),'--audit'],check=True,timeout=180,creationflags=subprocess.CREATE_NO_WINDOW)
+   import sys
+   if sys.platform=='darwin':
+    from mac_server import command
+    cmd=command('--audit')
+   else:cmd=[str(L.ROOT/'KingTools.exe'),'--audit']
+   subprocess.run(cmd,check=True,timeout=180,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
   if not f.exists():return dict(time='暂无报告',items=[])
   s=f.read_text('utf8')
   rows=re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td>',s)

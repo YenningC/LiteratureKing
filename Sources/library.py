@@ -4,7 +4,8 @@ from contextlib import contextmanager
 import ratings233,subprocess
 import suite240,hit242
 APP=Path(__file__).resolve().parent
-ROOT=APP.parent
+import sys
+ROOT=Path(os.environ['LITERATUREKING_HOME']) if sys.platform=='darwin' and os.getenv('LITERATUREKING_HOME') else APP.parent
 DB=ROOT/'Database'/'library.sqlite3'
 def now():return datetime.datetime.now().isoformat(timespec='seconds')
 def enc(x):return json.dumps(x,ensure_ascii=False)
@@ -332,6 +333,7 @@ def scan_page(page,engine):
  import pymupdf as fitz
  scale=min(1.7,2750/max(1,page.rect.width,page.rect.height))
  pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),colorspace=fitz.csRGB,alpha=False)
+ if sys.platform=='darwin' and getattr(sys,'frozen',False):return engine(pix.tobytes('png'))
  parts,_=engine(pix.tobytes('png'))
  lines=[[t,min(x for x,y in box)/pix.width,min(y for x,y in box)/pix.height,max(x for x,y in box)/pix.width,max(y for x,y in box)/pix.height] for box,t,_ in parts or [] if t.strip()]
  return '\n'.join(r[0] for r in lines),lines
@@ -376,6 +378,9 @@ def extract_pages(i,path,layout_rows,saved,scans=None):
     try:
      if scans is not None and str(n) in scans:recognized=scans[str(n)]
      else:
+      if sys.platform=='darwin' and getattr(sys,'frozen',False):
+       import mac_files
+       engine=mac_files.recognize
       if engine is None:
        from rapidocr_onnxruntime import RapidOCR
        engine=RapidOCR(intra_op_num_threads=2,inter_op_num_threads=1)
@@ -425,7 +430,7 @@ def index(i):
  path=ROOT/r['file']
  progress.update(id=i,page=0,total=r['pages'],task='本机版面解析')
  parts=[]
- for mode in ('layout','layout_fast'):
+ for mode in (('layout_fast',) if sys.platform=='darwin' else ('layout','layout_fast')):
   try:
    candidate=suite240.engine(mode,str(path))
    if isinstance(candidate,list) and len(candidate)==r['pages'] and all(isinstance(t,str) for t in candidate):
